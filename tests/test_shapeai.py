@@ -165,3 +165,40 @@ def test_series_1rm_e_zonas(amb):
     z = c.get("/api/zonas", params={"composto": "Enantato de testosterona"}).json()
     assert z["via"] == "im" and z["proxima"] == "gluteo_d"
     assert c.post("/api/zonas", json={"composto": "Enantato de testosterona", "zona": "abdomen_sd"}).status_code == 422
+
+
+# ------------------------------------------------ parceiros (academia pelo Caixaí, spec 76 §3)
+@pytest.fixture
+def parc(tmp_path):
+    cfg = Config(dados=str(tmp_path), segredo_sessao="s", dev=True, base_url="https://shape.test", parceiros={"caixai": "tk-parceiro"})
+    return TestClient(criar_app(cfg, llm=llm_falso))
+
+
+def test_parceiro_cria_aluno_libera_e_entra(parc):
+    import time
+    H = {"authorization": "Bearer tk-parceiro"}
+    assert parc.post("/api/parceiros/alunos", json={"email": "a@x.com", "plano": "pro", "ate": time.time() + 86400, "academia": "ac1"}).status_code == 401
+    r = parc.post("/api/parceiros/alunos", headers=H, json={"email": "Aluno@X.com", "plano": "pro", "ate": time.time() + 30 * 86400, "academia": "ac1"})
+    assert r.status_code == 200 and r.json()["ativo"] and r.json()["email"] == "aluno@x.com"
+    link = r.json()["link"]
+    assert link.startswith("https://shape.test/entrar/")
+    tk = link.rsplit("/", 1)[1]
+    # a página não entra sozinha (prévia do WhatsApp não gasta o link); o botão entra
+    assert "Entrar no Shape" in parc.get(f"/entrar/{tk}").text and parc.get("/api/conta").status_code == 401
+    assert parc.post("/api/parceiros/entrar", json={"token": tk}).status_code == 200
+    c = parc.get("/api/conta").json()
+    assert c["email"] == "aluno@x.com" and c["plano"] == "pro"
+    # mesmo aluno de novo: mesma conta; revogar (ate no passado) volta ao gratuito
+    r2 = parc.post("/api/parceiros/alunos", headers=H, json={"email": "aluno@x.com", "plano": "pro", "ate": time.time() - 1, "academia": "ac1"})
+    assert r2.json()["usuario"] == r.json()["usuario"] and not r2.json()["ativo"]
+    assert parc.get("/api/conta").json()["plano"] is None
+    assert parc.post("/api/parceiros/entrar", json={"token": tk[:-1] + ("0" if tk[-1] != "0" else "1")}).status_code == 410
+
+
+def test_parceiro_so_whatsapp(parc):
+    import time
+    H = {"authorization": "Bearer tk-parceiro"}
+    r = parc.post("/api/parceiros/alunos", headers=H, json={"whatsapp": "(62) 99999-1234", "plano": "elite", "ate": time.time() + 86400, "academia": "ac1"})
+    assert r.status_code == 200 and r.json()["email"] == "w5562999991234@aluno.shape.rangeltech.net"
+    assert parc.post("/api/parceiros/alunos", headers=H, json={"whatsapp": "123", "plano": "pro", "ate": 1, "academia": "ac1"}).status_code == 422
+    assert parc.post("/api/parceiros/alunos", headers=H, json={"email": "z@x.com", "plano": "ouro", "ate": 1, "academia": "ac1"}).status_code == 422

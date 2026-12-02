@@ -29,6 +29,8 @@ class Config:
     demo_email: str = ""
     demo_senha: str = ""
     lancamento_ate: str = "2026-12-15"
+    # parceiros (academias pelo Caixaí): {"caixai": "<token>"}; o parceiro cria a conta do aluno e libera o plano
+    parceiros: dict = field(default_factory=dict)
     dev: bool = False
 
 
@@ -56,5 +58,6 @@ def carregar() -> Config:
         demo_email=e("SHAPEAI_DEMO_EMAIL", ""),
         demo_senha=e("SHAPEAI_DEMO_SENHA", ""),
         lancamento_ate=e("SHAPEAI_LANCAMENTO_ATE", "2026-12-15"),
+        parceiros=json.loads(e("SHAPEAI_PARCEIROS", "") or "{}"),
         dev=e("SHAPEAI_DEV", "") == "1",
     )
