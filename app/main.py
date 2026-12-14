@@ -38,6 +38,7 @@ COOKIE = "shapeai_s"
 ESTATICO = Path(__file__).resolve().parent.parent / "static"
 TZ = dt.timezone(dt.timedelta(hours=-3))
 GRATIS_MSGS_DIA = 10
+ERRO_HERMES = re.compile(r"didn't answer after \d+ attempts|temporarily unavailable|send /retry|switch models with /model", re.I)
 MAX_FOTO = 12 * 1024 * 1024
 
 PLANOS = {
@@ -90,11 +91,16 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
 
     def chamar_llm(mensagens: list[dict], max_tokens: int = 900) -> str:
         if llm:
-            return llm(mensagens)
-        r = httpx.post(cfg.llm_base + "/chat/completions", headers={"Authorization": f"Bearer {cfg.llm_key}"}, timeout=300,
-                       json={"model": cfg.llm_modelo, "messages": mensagens, "temperature": 0.6, "max_tokens": max_tokens})
-        r.raise_for_status()
-        return (r.json()["choices"][0]["message"]["content"] or "").strip()
+            txt = (llm(mensagens) or "").strip()
+        else:
+            r = httpx.post(cfg.llm_base + "/chat/completions", headers={"Authorization": f"Bearer {cfg.llm_key}"}, timeout=300,
+                           json={"model": cfg.llm_modelo, "messages": mensagens, "temperature": 0.6, "max_tokens": max_tokens})
+            r.raise_for_status()
+            txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+        # O Hermes devolve falha do provedor como texto comum (HTTP 200); isso não é resposta.
+        if not txt or ERRO_HERMES.search(txt):
+            raise RuntimeError("Hermes sem resposta: " + txt[:120])
+        return txt
 
     def json_da_ia(txt: str) -> dict:
         m = re.search(r"\{.*\}", txt or "", re.S)
@@ -577,11 +583,14 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
         msgs = [{"role": "system", "content": persona(contexto=contexto(u), solicitacoes=receita.contexto(db, u["id"]), material=material)}]
         msgs += [{"role": "user" if m["papel"] == "usuario" else "assistant", "content": m["texto"]} for m in hist]
         msgs.append({"role": "user", "content": texto})
-        db.exec("INSERT INTO mensagens(usuario,papel,texto,criado) VALUES(?,?,?,?)", (u["id"], "usuario", texto, agora()))
+        enviada = agora()
         try:
             resposta = await run_in_threadpool(chamar_llm, msgs, 3000)
         except Exception:  # noqa: BLE001
+            logging.exception("coach sem resposta")
             raise HTTPException(502, "o coach não respondeu agora; tente de novo em instantes")
+        # A pergunta só entra no histórico junto com a resposta: falha não deixa pergunta órfã.
+        db.exec("INSERT INTO mensagens(usuario,papel,texto,criado) VALUES(?,?,?,?)", (u["id"], "usuario", texto, enviada))
         prescricao_id = None
         # Pedido explícito de emissão: a conversa continua natural, e uma segunda chamada
         # estrutura a prescrição para o mesmo registro que abastece a aba Hormônios.

@@ -202,3 +202,14 @@ def test_parceiro_so_whatsapp(parc):
     assert r.status_code == 200 and r.json()["email"] == "w5562999991234@aluno.shape.rangeltech.net"
     assert parc.post("/api/parceiros/alunos", headers=H, json={"whatsapp": "123", "plano": "pro", "ate": 1, "academia": "ac1"}).status_code == 422
     assert parc.post("/api/parceiros/alunos", headers=H, json={"email": "z@x.com", "plano": "ouro", "ate": 1, "academia": "ac1"}).status_code == 422
+
+
+def test_coach_falha_do_provedor_nao_vira_resposta(tmp_path):
+    def llm_fora(msgs):
+        return "custom didn't answer after 3 attempts — it looks temporarily unavailable. Wait a minute and send /retry"
+    cfg = Config(dados=str(tmp_path), segredo_sessao="s", dev=True)
+    c = TestClient(criar_app(cfg, llm=llm_fora))
+    entrar(c, "ze@x.com")
+    r = c.post("/api/conversa", json={"texto": "monta minha dieta"})
+    assert r.status_code == 502
+    assert c.get("/api/conversa").json()["mensagens"] == []
