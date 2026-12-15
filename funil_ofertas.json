@@ -11,6 +11,13 @@
    "preco": 7.9,
    "oferta_cakto": "roba7hq",
    "descricao": "A lista do mercado já nas quantidades do seu cardápio e 10 receitas de marmita."
+  },
+  "zap": {
+   "nome": "Coach IA no WhatsApp",
+   "preco": 14.9,
+   "oferta_cakto": "sfub9md",
+   "recorrente": true,
+   "descricao": "Seu coach de IA no WhatsApp: tira dúvida de treino e dieta, ajusta o cardápio e te cobra no dia a dia, sem limite e sem frescura. 30 dias; renova por Pix só se você quiser."
   }
  },
  "barriga": {
@@ -25,6 +32,13 @@
    "preco": 7.9,
    "oferta_cakto": "roba7hq",
    "descricao": "A lista do mercado já nas quantidades do seu cardápio e 10 receitas de marmita."
+  },
+  "zap": {
+   "nome": "Coach IA no WhatsApp",
+   "preco": 14.9,
+   "oferta_cakto": "sfub9md",
+   "recorrente": true,
+   "descricao": "Seu coach de IA no WhatsApp: tira dúvida de treino e dieta, ajusta o cardápio e te cobra no dia a dia, sem limite e sem frescura. 30 dias; renova por Pix só se você quiser."
   }
  },
  "pelvico": {
@@ -39,17 +53,30 @@
    "preco": 9.9,
    "oferta_cakto": "xnz5mp5",
    "descricao": "28 dias sem equipamento: corpo todo + finalizador de abdômen, com fotos."
+  },
+  "zap": {
+   "nome": "Coach IA no WhatsApp",
+   "preco": 14.9,
+   "oferta_cakto": "wce8z7s",
+   "recorrente": true,
+   "descricao": "Seu coach de IA no WhatsApp: tira dúvida de treino e dieta, ajusta o cardápio e te cobra no dia a dia, sem limite e sem frescura. 30 dias; renova por Pix só se você quiser."
   }
  },
  "_combos": {
   "emagrecer": {
-   "receitas": "roba7hq"
+   "receitas": "roba7hq",
+   "zap": "oeqsy3e",
+   "receitas+zap": "at4zcdv"
   },
   "barriga": {
-   "receitas": "roba7hq"
+   "receitas": "roba7hq",
+   "zap": "oeqsy3e",
+   "receitas+zap": "at4zcdv"
   },
   "pelvico": {
-   "barriga": "xnz5mp5"
+   "barriga": "xnz5mp5",
+   "zap": "yv74gxq",
+   "barriga+zap": "397ow7o"
   }
  }
 }
