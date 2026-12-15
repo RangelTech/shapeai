@@ -1,0 +1,216 @@
+{
+ "titulo": "Plano Shape 28 dias",
+ "titulo_pagina": "Plano Shape 28 dias | Shape",
+ "descricao": "Responda 10 perguntas e veja na hora as suas calorias e o seu treino do dia 1.",
+ "rodape": "Shape · Rangel Tech · Este conteúdo não substitui orientação de médico, nutricionista ou educador físico.",
+ "capa": {
+  "titulo": "Seu cardápio e seu treino, calculados para o seu corpo.",
+  "texto": "Responda 10 perguntas e veja na hora as suas calorias e o seu treino do dia 1.",
+  "selos": [
+   "Prévia grátis",
+   "Cálculo de nutricionista",
+   "PDF na hora"
+  ],
+  "botao": "Calcular o meu plano",
+  "nota": "Leva 1 minuto"
+ },
+ "passos": [
+  {
+   "id": "sexo",
+   "tipo": "escolha",
+   "pergunta": "Para começar: você é…",
+   "opcoes": [
+    {
+     "t": "Mulher",
+     "v": "f"
+    },
+    {
+     "t": "Homem",
+     "v": "m"
+    }
+   ]
+  },
+  {
+   "id": "idade",
+   "tipo": "numero",
+   "pergunta": "Quantos anos você tem?",
+   "placeholder": "Ex.: 38"
+  },
+  {
+   "id": "altura",
+   "tipo": "numero",
+   "pergunta": "Qual a sua altura, em centímetros?",
+   "placeholder": "Ex.: 165",
+   "ajuda": "1,65 m = 165"
+  },
+  {
+   "id": "peso",
+   "tipo": "numero",
+   "pergunta": "Quanto você pesa hoje, em kg?",
+   "placeholder": "Ex.: 72",
+   "ajuda": "Pode ser aproximado. Ninguém vê esse número além de você."
+  },
+  {
+   "id": "i1",
+   "tipo": "info",
+   "numero": "Mifflin-St Jeor",
+   "titulo": "Suas calorias saem de uma conta, não de chute",
+   "texto": "É a fórmula mais usada por nutricionistas para estimar o gasto em repouso. Em cima dela entra o seu dia a dia.",
+   "fonte": "Mifflin et al., American Journal of Clinical Nutrition, 1990"
+  },
+  {
+   "id": "atividade",
+   "tipo": "escolha",
+   "pergunta": "Como é o seu dia a dia?",
+   "opcoes": [
+    {
+     "t": "Passo o dia sentado(a)",
+     "v": "sedentario"
+    },
+    {
+     "t": "Ando um pouco, faço coisas em casa",
+     "v": "leve"
+    },
+    {
+     "t": "Fico muito em pé ou treino às vezes",
+     "v": "moderado"
+    },
+    {
+     "t": "Trabalho pesado ou treino quase todo dia",
+     "v": "intenso"
+    }
+   ]
+  },
+  {
+   "id": "local",
+   "tipo": "escolha",
+   "pergunta": "Onde você vai treinar?",
+   "opcoes": [
+    {
+     "t": "Em casa, sem nada",
+     "v": "casa_sem",
+     "e": "⌂"
+    },
+    {
+     "t": "Em casa, com halteres ou elástico",
+     "v": "casa",
+     "e": "◇"
+    },
+    {
+     "t": "Na academia",
+     "v": "academia",
+     "e": "▲"
+    }
+   ]
+  },
+  {
+   "id": "dias",
+   "tipo": "escolha",
+   "pergunta": "Quantos dias por semana dá para treinar?",
+   "ajuda": "Melhor 3 que dê para cumprir do que 5 que fiquem no papel.",
+   "opcoes": [
+    {
+     "t": "2 dias",
+     "v": "2"
+    },
+    {
+     "t": "3 dias",
+     "v": "3"
+    },
+    {
+     "t": "4 dias",
+     "v": "4"
+    },
+    {
+     "t": "5 dias",
+     "v": "5"
+    }
+   ]
+  },
+  {
+   "id": "restricoes",
+   "tipo": "multi",
+   "pergunta": "Alguma restrição na comida?",
+   "opcoes": [
+    {
+     "t": "Nenhuma",
+     "v": "nenhuma"
+    },
+    {
+     "t": "Não como carne",
+     "v": "vegetariano"
+    },
+    {
+     "t": "Sem lactose",
+     "v": "sem_lactose"
+    },
+    {
+     "t": "Sem glúten",
+     "v": "sem_gluten"
+    }
+   ]
+  },
+  {
+   "id": "nome",
+   "tipo": "texto",
+   "pergunta": "Qual o seu nome? Ele vai na capa do plano.",
+   "placeholder": "Ex.: Maria Aparecida",
+   "min": 2
+  },
+  {
+   "id": "carregando",
+   "tipo": "carregando",
+   "titulo": "Montando o seu plano",
+   "itens": [
+    "Calculando o seu gasto do dia",
+    "Ajustando as porções do cardápio",
+    "Escolhendo os exercícios para o seu local",
+    "Organizando as 4 semanas"
+   ],
+   "segundos": 6
+  },
+  {
+   "id": "contato",
+   "tipo": "dados",
+   "campos": [
+    "email",
+    "whatsapp"
+   ],
+   "pergunta": "{nome}, o seu plano está pronto",
+   "ajuda": "Para onde mando? Seus dados ficam só com a gente.",
+   "botao": "Ver meu resultado"
+  }
+ ],
+ "resultado": {
+  "selo": "Seu resultado",
+  "inclui": [
+   "Cardápio de 7 dias com as suas calorias",
+   "Treino de 28 dias com fotos de cada exercício",
+   "Progressão semana a semana",
+   "Acompanhamento de peso e cintura",
+   "PDF para o celular ou para imprimir"
+  ],
+  "garantia": "7 dias. Não gostou do plano, devolvemos o valor.",
+  "faq": [
+   {
+    "p": "É dieta da moda?",
+    "r": "Não. É comida de mercado (arroz, feijão, frango, ovo, fruta) em porções calculadas para a sua meta."
+   },
+   {
+    "p": "Substitui nutricionista ou médico?",
+    "r": "Não. É um plano geral de hábitos e treino. Quem tem doença, está grávida ou usa remédio para emagrecer deve mostrar o plano ao seu profissional."
+   },
+   {
+    "p": "Como recebo?",
+    "r": "Na hora, na própria página e no seu e-mail, em PDF."
+   },
+   {
+    "p": "Tem promessa de quilos?",
+    "r": "Não prometemos número na balança: cada corpo responde de um jeito. O plano mostra um ritmo saudável e como acompanhar."
+   }
+  ],
+  "botao": "Quero o meu plano",
+  "garantia_curta": "Garantia de 7 dias",
+  "contador": false
+ }
+}

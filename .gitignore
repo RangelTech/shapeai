@@ -2,3 +2,4 @@ efem/
 __pycache__/
 *.pyc
 .venv/
+.venv-t/

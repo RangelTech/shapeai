@@ -27,7 +27,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import admin, auth, diario, fitness, mailer, protocolos, receita, senha_rotas, exercicios
+from app import admin, auth, diario, fitness, funil_shape, mailer, protocolos, receita, senha_rotas, exercicios
 from produtos_core import acesso, armazenamento
 from app import parceiros
 from app.config import Config, carregar
@@ -818,6 +818,7 @@ Cada item exige dose_mg maior que zero e a_cada_dias e semanas explicitamente de
     def painel():
         return FileResponse(ESTATICO / "painel.html")
 
+    funil_shape.montar(app, cfg, enviar_email=lambda para, assunto, corpo: mailer.enviar(cfg, para, assunto, "Seu plano do Shape está pronto.", corpo))
     return app
 
 

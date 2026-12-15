@@ -1,0 +1,182 @@
+{
+ "titulo": "Assoalho pélvico 28 dias",
+ "titulo_pagina": "Assoalho pélvico em 28 dias | Shape",
+ "descricao": "Exercícios de Kegel em 4 fases, 10 minutos por dia.",
+ "rodape": "Shape · Rangel Tech · Exercícios gerais; não substituem avaliação de fisioterapeuta ou médico.",
+ "capa": {
+  "titulo": "Escape de xixi ao tossir ou rir é comum. Mas não precisa ser normal.",
+  "texto": "Um programa de Kegel de 28 dias, do deitado ao caminhando, para fazer em casa sem ninguém perceber.",
+  "selos": [
+   "Prévia grátis",
+   "10 minutos por dia",
+   "PDF na hora"
+  ],
+  "botao": "Ver o meu programa",
+  "nota": "Para mulheres e homens"
+ },
+ "passos": [
+  {
+   "id": "sexo",
+   "tipo": "escolha",
+   "pergunta": "Você é…",
+   "opcoes": [
+    {
+     "t": "Mulher",
+     "v": "f"
+    },
+    {
+     "t": "Homem",
+     "v": "m"
+    }
+   ]
+  },
+  {
+   "id": "situacao",
+   "tipo": "escolha",
+   "pergunta": "Qual é o seu foco?",
+   "opcoes": [
+    {
+     "t": "Escape de xixi ao tossir, rir ou fazer força",
+     "v": "escape"
+    },
+    {
+     "t": "Recuperar depois do parto",
+     "v": "pos_parto"
+    },
+    {
+     "t": "Menopausa",
+     "v": "menopausa"
+    },
+    {
+     "t": "Depois de cirurgia de próstata",
+     "v": "prostata"
+    },
+    {
+     "t": "Mais firmeza e sensibilidade na intimidade",
+     "v": "intimidade"
+    },
+    {
+     "t": "Prevenção",
+     "v": "prevencao"
+    }
+   ]
+  },
+  {
+   "id": "escape",
+   "tipo": "escolha",
+   "pergunta": "Com que frequência acontece algum escape?",
+   "opcoes": [
+    {
+     "t": "Nunca",
+     "v": "nunca"
+    },
+    {
+     "t": "Às vezes, em esforço",
+     "v": "as_vezes"
+    },
+    {
+     "t": "Toda semana",
+     "v": "semana"
+    },
+    {
+     "t": "Todo dia",
+     "v": "dia"
+    }
+   ]
+  },
+  {
+   "id": "i1",
+   "tipo": "info",
+   "numero": "1 em cada 3",
+   "titulo": "É mais comum do que se fala",
+   "texto": "Cerca de 1 em cada 3 mulheres tem algum escape de urina ao longo da vida. O treino do assoalho pélvico é a primeira recomendação das diretrizes de fisioterapia para esse quadro.",
+   "fonte": "International Continence Society; Cochrane (Dumoulin et al., 2018)"
+  },
+  {
+   "id": "idade",
+   "tipo": "numero",
+   "pergunta": "Quantos anos você tem?",
+   "placeholder": "Ex.: 42"
+  },
+  {
+   "id": "tempo",
+   "tipo": "escolha",
+   "pergunta": "Quanto tempo por dia você consegue separar?",
+   "opcoes": [
+    {
+     "t": "5 minutos",
+     "v": "5"
+    },
+    {
+     "t": "10 minutos",
+     "v": "10"
+    },
+    {
+     "t": "15 minutos",
+     "v": "15"
+    }
+   ]
+  },
+  {
+   "id": "nome",
+   "tipo": "texto",
+   "pergunta": "Qual o seu nome? Ele vai na capa do programa.",
+   "placeholder": "Ex.: Ana Paula",
+   "min": 2
+  },
+  {
+   "id": "carregando",
+   "tipo": "carregando",
+   "titulo": "Montando o seu programa",
+   "itens": [
+    "Separando as 4 fases",
+    "Ajustando o tempo das contrações",
+    "Preparando o seu registro"
+   ],
+   "segundos": 6
+  },
+  {
+   "id": "contato",
+   "tipo": "dados",
+   "campos": [
+    "email",
+    "whatsapp"
+   ],
+   "pergunta": "{nome}, o seu programa está pronto",
+   "ajuda": "Para onde mando? Seus dados ficam só com a gente. O e-mail chega com assunto discreto.",
+   "botao": "Ver meu resultado"
+  }
+ ],
+ "resultado": {
+  "selo": "Seu programa",
+  "inclui": [
+   "Os 6 exercícios explicados passo a passo",
+   "4 fases de 7 dias com tempo e repetições",
+   "Como achar o músculo certo",
+   "Quando procurar fisioterapeuta",
+   "Registro de 28 dias com o seu nome"
+  ],
+  "garantia": "7 dias. Não gostou, devolvemos o valor.",
+  "faq": [
+   {
+    "p": "Serve para homem?",
+    "r": "Sim. O assoalho pélvico existe nos dois; o programa é o mesmo, com o foco que você escolheu."
+   },
+   {
+    "p": "Substitui fisioterapia?",
+    "r": "Não. São exercícios gerais. Grávidas, quem teve parto há menos de 6 semanas, fez cirurgia ou sente dor devem passar antes por um(a) fisioterapeuta pélvico(a)."
+   },
+   {
+    "p": "Alguém vai saber?",
+    "r": "Não. Os exercícios são invisíveis e o e-mail chega com assunto discreto."
+   },
+   {
+    "p": "Em quanto tempo melhora?",
+    "r": "Muita gente sente o músculo com mais clareza nas primeiras semanas; ganho de força costuma levar de 6 a 12 semanas de treino regular. Não prometemos prazo."
+   }
+  ],
+  "botao": "Quero o meu programa",
+  "garantia_curta": "Garantia de 7 dias",
+  "contador": false
+ }
+}
