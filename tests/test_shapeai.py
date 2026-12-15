@@ -213,3 +213,58 @@ def test_coach_falha_do_provedor_nao_vira_resposta(tmp_path):
     r = c.post("/api/conversa", json={"texto": "monta minha dieta"})
     assert r.status_code == 502
     assert c.get("/api/conversa").json()["mensagens"] == []
+
+
+# ------------------------------------------------ diário de calorias (foto do prato -> visão)
+def visao_falsa(msgs):
+    conteudo = msgs[-1]["content"]
+    if isinstance(conteudo, list) and conteudo[1]["image_url"]["url"].startswith("data:image/png"):
+        return '{"comida": false}'
+    return ('```json\n{"comida":true,"nome":"Prato feito","itens":[{"alimento":"arroz","porcao":"100 g","kcal":130,"proteina":2.5,"carbo":28,"gordura":0.3},'
+            '{"alimento":"frango grelhado","porcao":"120 g","kcal":198,"proteina":37,"carbo":0,"gordura":4.3},],"dica":"Boa proteína!"}\n```')
+
+
+@pytest.fixture
+def dia(tmp_path):
+    cfg = Config(dados=str(tmp_path), segredo_sessao="s", dev=True)
+    c = TestClient(criar_app(cfg, llm=llm_falso, visao=visao_falsa))
+    entrar(c, "cal@x.com")
+    return c
+
+
+def test_diario_foto_estima_soma_edita_e_limita(dia):
+    r = dia.post("/api/diario/foto", content=JPG)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert j["kcal"] == 328 and j["proteina"] == 39.5 and len(j["itens"]) == 2 and j["ganhou"] == 10 and j["url"]
+    assert dia.get(j["url"]).status_code == 200
+    d = dia.get("/api/diario").json()
+    assert d["total"]["kcal"] == 328 and d["fotos_gratis_restantes"] == 2 and d["semana"][0]["kcal"] == 328
+    assert dia.get("/api/conta").json()["kcal_hoje"] == 328
+    itens = j["itens"]
+    itens[0]["kcal"] = 200
+    assert dia.put(f"/api/diario/{j['id']}", json={"itens": itens}).json()["kcal"] == 398
+    assert dia.post("/api/diario/foto", content=b"\x89PNG\r\n\x1a\n" + b"0" * 50).status_code == 422
+    assert dia.post("/api/diario/foto", content=b"nao e foto").status_code == 422
+    dia.post("/api/diario/foto", content=JPG)
+    dia.post("/api/diario/foto", content=JPG)
+    assert dia.post("/api/diario/foto", content=JPG).status_code == 402
+    t = dia.post("/api/diario/texto", json={"texto": "arroz e frango"})
+    assert t.status_code == 200 and t.json()["origem"] == "texto"
+    assert dia.delete(f"/api/diario/{j['id']}").json()["ok"]
+    assert len(dia.get("/api/diario").json()["refeicoes"]) == 3
+
+
+def test_pwa_twa_privacidade_e_exclusao(tmp_path):
+    cfg = Config(dados=str(tmp_path), segredo_sessao="s", dev=True, twa_sha256=["AA:BB"])
+    c = TestClient(criar_app(cfg, llm=llm_falso, visao=visao_falsa))
+    assert c.get("/manifest.webmanifest").json()["short_name"] == "Shape AI"
+    assert c.get("/sw.js").status_code == 200 and c.get("/privacidade").status_code == 200
+    al = c.get("/.well-known/assetlinks.json").json()
+    assert al[0]["target"]["package_name"] == "net.rangeltech.shape" and al[0]["target"]["sha256_cert_fingerprints"] == ["AA:BB"]
+    entrar(c, "sai@x.com")
+    foto = c.post("/api/diario/foto", content=JPG).json()
+    assert c.request("DELETE", "/api/conta", json={"confirmo": "nao"}).status_code == 422
+    assert c.request("DELETE", "/api/conta", json={"confirmo": "excluir"}).json()["ok"]
+    assert not (tmp_path / "fotos" / foto["foto"]).exists()
+    assert c.get("/api/diario").status_code == 401

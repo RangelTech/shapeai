@@ -1,0 +1,31 @@
+// Shape AI na Play Store: Trusted Web Activity (Chrome em tela cheia) abrindo https://shape.rangeltech.net/painel.
+// Sem WebView: câmera, login e pagamento funcionam como no navegador. A verificação do domínio vem do
+// /.well-known/assetlinks.json servido pelo app (SHAPEAI_TWA_SHA256).
+plugins { id "com.android.application" }
+
+def host = "shape.rangeltech.net"
+android {
+    namespace "net.rangeltech.shape"
+    compileSdk 35
+    defaultConfig {
+        applicationId "net.rangeltech.shape"
+        minSdk 24
+        targetSdk 35
+        versionCode((project.findProperty("versionCode") ?: "1") as int)
+        versionName project.findProperty("versionName") ?: "1.0.0"
+        manifestPlaceholders = [hostName: host, launchUrl: "https://" + host + "/painel?origem=app"]
+        resValue "string", "assetStatements", '[{ "relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "web", "site": "https://' + host + '"}}]'
+    }
+    signingConfigs {
+        upload {
+            storeFile file(System.getenv("SHAPE_KEYSTORE") ?: "upload.p12")
+            storeType "pkcs12"
+            storePassword System.getenv("SHAPE_KEYSTORE_SENHA") ?: ""
+            keyAlias System.getenv("SHAPE_KEY_ALIAS") ?: "upload"
+            keyPassword System.getenv("SHAPE_KEYSTORE_SENHA") ?: ""
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.upload } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }

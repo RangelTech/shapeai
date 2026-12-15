@@ -1,0 +1,53 @@
+name: Android
+# Shape AI para a Google Play: Trusted Web Activity (android-twa/). Gera o AAB (Play) e o APK (teste direto),
+# assinados com a chave de upload do cofre (secrets/shapeai-android.env + .p12). Publica os dois na release app-v<versão>.
+on:
+  workflow_dispatch:
+    inputs:
+      versao:
+        description: "Versão do app (ex.: 1.0.0)"
+        required: true
+        default: "1.0.0"
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Chave de upload
+        env:
+          P12: ${{ secrets.SHAPE_KEYSTORE_B64 }}
+        run: echo "$P12" | base64 -d > "$RUNNER_TEMP/upload.p12"
+      - name: Gerar AAB e APK
+        working-directory: android-twa
+        env:
+          SHAPE_KEYSTORE: ${{ runner.temp }}/upload.p12
+          SHAPE_KEYSTORE_SENHA: ${{ secrets.SHAPE_KEYSTORE_SENHA }}
+          SHAPE_KEY_ALIAS: upload
+        run: |
+          V="${{ inputs.versao }}"
+          CODE=$(echo "$V" | awk -F. '{print $1*10000 + $2*100 + $3}')
+          gradle bundleRelease assembleRelease --no-daemon -PversionName="$V" -PversionCode="$CODE"
+          cp app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/ShapeAI-$V.aab"
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/ShapeAI-$V.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShapeAI-${{ inputs.versao }}
+          path: ShapeAI-${{ inputs.versao }}.*
+          retention-days: 30
+      - name: Publicar na release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="app-v${{ inputs.versao }}"
+          gh release create "$V" ShapeAI-${{ inputs.versao }}.aab ShapeAI-${{ inputs.versao }}.apk --title "App Android ${{ inputs.versao }}" \
+            --notes "AAB para a Google Play e APK para teste direto (mesma chave de upload)." --target "$GITHUB_SHA" \
+            || gh release upload "$V" ShapeAI-${{ inputs.versao }}.aab ShapeAI-${{ inputs.versao }}.apk --clobber

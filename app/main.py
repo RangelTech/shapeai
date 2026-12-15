@@ -9,6 +9,7 @@ planilhas; o painel mostra a curva estimada de cada composto, no estilo do stero
 """
 from __future__ import annotations
 
+import base64
 import datetime as dt
 import hashlib
 import hmac
@@ -26,7 +27,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import admin, auth, fitness, mailer, protocolos, receita, senha_rotas, exercicios
+from app import admin, auth, diario, fitness, mailer, protocolos, receita, senha_rotas, exercicios
 from produtos_core import acesso, armazenamento
 from app import parceiros
 from app.config import Config, carregar
@@ -69,6 +70,7 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
     os.makedirs(cfg.dados, exist_ok=True)
     db = Banco(os.path.join(cfg.dados, "shapeai.db"))
     receita.preparar(db)
+    diario.preparar(db)
     admin.preparar(db)
 
     def persona(**kw) -> str:
@@ -186,7 +188,8 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
             if p.get("meta_bf") and bfs:
                 metas["bf"] = {"inicio": bfs[0]["bf"], "atual": bfs[-1]["bf"], "alvo": p["meta_bf"], "pct": fitness.progresso(bfs[0]["bf"], bfs[-1]["bf"], p["meta_bf"])}
             out["metas"] = metas
-        out["kcal_hoje"] = round(sum(c["kcal"] for c in out["hoje"]))
+        out["diario"] = diario.do_dia(db, u["id"], hoje())["total"]
+        out["kcal_hoje"] = round(sum(c["kcal"] for c in out["hoje"]) + out["diario"]["kcal"])
         return out
 
     def contexto(u: dict) -> str:
@@ -343,6 +346,87 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
         if not re.fullmatch(r"[0-9a-f]{32}\.jpg", nome) or not db.um("SELECT 1 FROM fotos WHERE nome=? AND usuario=?", (nome, u["id"])):
             raise HTTPException(404, "não encontrado")
         return FileResponse(FOTOS / nome)
+
+    # ------------------------------------------------ diário de calorias (foto do prato -> IA de visão)
+    def chamar_visao(texto: str, imagem: bytes | None) -> str:
+        conteudo: list | str = texto
+        if imagem is not None:
+            mime = "image/png" if imagem[:4] == b"\x89PNG" else "image/webp" if imagem[8:12] == b"WEBP" else "image/jpeg"
+            conteudo = [{"type": "text", "text": texto},
+                        {"type": "image_url", "image_url": {"url": f"data:{mime};base64," + base64.b64encode(imagem).decode()}}]
+        msgs = [{"role": "user", "content": conteudo}]
+        if visao:
+            return visao(msgs) or ""
+        r = httpx.post(cfg.visao_base + "/chat/completions", headers={"Authorization": f"Bearer {cfg.visao_key}"}, timeout=180,
+                       json={"model": cfg.visao_modelo, "messages": msgs, "temperature": 0.2, "max_tokens": 1500})
+        r.raise_for_status()
+        return r.json()["choices"][0]["message"]["content"] or ""
+
+    def estimar(texto: str, imagem: bytes | None) -> dict:
+        for _ in range(2):
+            try:
+                d = diario.ler(chamar_visao(texto, imagem))
+            except Exception:  # noqa: BLE001
+                logging.exception("visão sem resposta")
+                continue
+            if d.get("itens") or d.get("comida") is False:
+                return d
+        raise HTTPException(502, "não consegui ler agora; tente de novo em instantes")
+
+    @app.post("/api/diario/foto")
+    async def diario_foto(request: Request):
+        u = usuario(request)
+        if not plano_de(u) and diario.fotos_hoje(db, u["id"], hoje()) >= diario.FOTOS_GRATIS_DIA:
+            raise HTTPException(402, f"as {diario.FOTOS_GRATIS_DIA} fotos grátis de hoje acabaram; no Pro é sem limite")
+        dados = await request.body()
+        if not dados or len(dados) > MAX_FOTO:
+            raise HTTPException(413, "foto vazia ou maior que 12 MB")
+        if not (dados[:3] == b"\xff\xd8\xff" or dados[:8] == b"\x89PNG\r\n\x1a\n" or dados[8:12] == b"WEBP"):
+            raise HTTPException(422, "mande JPG, PNG ou WEBP")
+        d = await run_in_threadpool(estimar, diario.prompt(True), dados)
+        if not d.get("comida"):
+            raise HTTPException(422, "não encontrei comida nessa foto; tente mais perto do prato")
+        nome = uuid.uuid4().hex + ".jpg"
+        (FOTOS / nome).write_bytes(dados)
+        db.exec("INSERT INTO fotos(nome,usuario,tipo,legenda,criado) VALUES(?,?,?,?,?)", (nome, u["id"], "refeicao", d["nome"][:200], agora()))
+        r = diario.salvar(db, u["id"], hoje(), d, foto=nome)
+        return {**r, "dica": d.get("dica", ""), "ganhou": pontuar(u, "refeicao_foto", ref=nome)}
+
+    @app.post("/api/diario/texto")
+    async def diario_texto(request: Request):
+        u = usuario(request)
+        b = await request.json()
+        texto = str(b.get("texto") or "").strip()[:500]
+        if len(texto) < 3:
+            raise HTTPException(422, "conte o que você comeu")
+        d = await run_in_threadpool(estimar, diario.prompt(False) + "\nO que a pessoa comeu: " + texto, None)
+        if not d.get("comida"):
+            raise HTTPException(422, "não entendi a refeição; descreva os alimentos e quantidades")
+        r = diario.salvar(db, u["id"], hoje(), d, origem="texto")
+        return {**r, "dica": d.get("dica", ""), "ganhou": pontuar(u, "refeicao_foto", ref=f"t{r['id']}")}
+
+    @app.get("/api/diario")
+    def ver_diario(request: Request, dia: str = ""):
+        u = usuario(request)
+        dia = dia if re.fullmatch(r"\d{4}-\d{2}-\d{2}", dia or "") else hoje()
+        r = resumo(u)
+        desde = (dt.date.fromisoformat(dia) - dt.timedelta(days=6)).isoformat()
+        return {**diario.do_dia(db, u["id"], dia), "meta": r.get("gasto") or {}, "semana": diario.semana(db, u["id"], desde),
+                "fotos_gratis_restantes": None if plano_de(u) else max(0, diario.FOTOS_GRATIS_DIA - diario.fotos_hoje(db, u["id"], hoje()))}
+
+    @app.put("/api/diario/{rid}")
+    async def editar_refeicao(rid: int, request: Request):
+        u = usuario(request)
+        try:
+            return diario.atualizar(db, u["id"], rid, await request.json())
+        except KeyError:
+            raise HTTPException(404, "não encontrado")
+
+    @app.delete("/api/diario/{rid}")
+    def apagar_refeicao(rid: int, request: Request):
+        u = usuario(request)
+        diario.apagar(db, u["id"], rid)
+        return {"ok": True}
 
     # ------------------------------------------------ planos da IA (treino e dieta)
     @app.post("/api/plano/treino")
@@ -676,6 +760,53 @@ Cada item exige dose_mg maior que zero e a_cada_dias e semanas explicitamente de
     @app.get("/", response_class=HTMLResponse)
     def inicio():
         return FileResponse(ESTATICO / "index.html")
+
+    # ------------------------------------------------ app instalável (PWA) e Play Store (TWA)
+    @app.get("/sw.js")
+    def service_worker():
+        return FileResponse(ESTATICO / "app" / "sw.js", media_type="text/javascript", headers={"Cache-Control": "no-cache", "Service-Worker-Allowed": "/"})
+
+    @app.get("/manifest.webmanifest")
+    def manifesto():
+        return FileResponse(ESTATICO / "app" / "manifest.webmanifest", media_type="application/manifest+json")
+
+    @app.get("/.well-known/assetlinks.json")
+    def assetlinks():
+        if not cfg.twa_sha256:
+            return JSONResponse([])
+        return JSONResponse([{"relation": ["delegate_permission/common.handle_all_urls"],
+                              "target": {"namespace": "android_app", "package_name": cfg.twa_pacote, "sha256_cert_fingerprints": cfg.twa_sha256}}])
+
+    @app.get("/privacidade", response_class=HTMLResponse)
+    def privacidade():
+        return FileResponse(ESTATICO / "app" / "privacidade.html")
+
+    @app.get("/excluir-conta", response_class=HTMLResponse)
+    def pagina_excluir():
+        return FileResponse(ESTATICO / "app" / "excluir-conta.html")
+
+    @app.delete("/api/conta")
+    async def excluir_conta(request: Request):
+        """Exclusão da conta pelo próprio usuário (exigência da Google Play): apaga dados, fotos e sessões."""
+        u = usuario(request)
+        b = await request.json()
+        if str(b.get("confirmo") or "").strip().upper() != "EXCLUIR":
+            raise HTTPException(422, "digite EXCLUIR para confirmar")
+        for f in db.todos("SELECT nome FROM fotos WHERE usuario=?", (u["id"],)):
+            try:
+                (FOTOS / f["nome"]).unlink()
+            except OSError:
+                pass
+        tabelas = [r["name"] for r in db.todos("SELECT name FROM sqlite_master WHERE type='table'")]
+        for t in tabelas:
+            cols = {c["name"] for c in db.todos(f"PRAGMA table_info({t})")}
+            if "usuario" in cols and t != "usuarios":
+                db.exec(f"DELETE FROM {t} WHERE usuario=?", (u["id"],))
+        db.exec("DELETE FROM codigos WHERE email=?", (u["email"],))
+        db.exec("DELETE FROM usuarios WHERE id=?", (u["id"],))
+        r = JSONResponse({"ok": True})
+        r.delete_cookie(COOKIE)
+        return r
 
     @app.get("/painel", response_class=HTMLResponse)
     def painel():

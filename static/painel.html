@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Painel · Shape AI</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b130e'/><path d='M14 40l10-14 9 9 17-20' stroke='%237CFFB2' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0a0b0d"><link rel="apple-touch-icon" href="/s/app/icone-192.png">
 <link rel="stylesheet" href="/s/estilo.css">
 <link rel="stylesheet" href="/s/cinema.css">
 <style>
@@ -76,13 +77,18 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
 .rm{font-size:12.5px;color:#9fd8b5}
 .zonas-card{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
 @media (max-width:700px){.ex2{grid-template-columns:1fr}.anim{width:100%;height:160px}.zonas-card{grid-template-columns:1fr}}
+.anel{position:relative;width:180px;margin:6px auto 14px}.anel svg{width:100%;transform:rotate(-90deg)}.anel circle{fill:none;stroke-width:10}.anel-fundo{stroke:rgba(255,255,255,.08)}.anel-cheio{stroke:var(--ac);stroke-linecap:round;transition:stroke-dasharray .35s}.anel-cheio.passou{stroke:#f0a35e}.anel-txt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.anel-txt b{font-size:34px}.anel-txt small{color:var(--mut);font-size:13px}
+.macros{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.macros b{display:block;font-size:18px}.cal-texto{display:flex;gap:8px;margin-top:10px}.cal-texto input{flex:1;background:#08100b;border:1px solid var(--bd);border-radius:12px;padding:12px;color:var(--fg);font:inherit}
+.refeicao{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--bd)}.refeicao:first-child{border-top:0}.refeicao img,.ref-ico{width:88px;height:88px;object-fit:cover;border-radius:14px;background:#08100b;display:grid;place-items:center;color:var(--mut)}
+.refeicao ul{list-style:none;padding:0;margin:8px 0}.refeicao li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0;font-size:14px}.refeicao li input{width:76px;background:#08100b;border:1px solid var(--bd);border-radius:10px;padding:6px 8px;color:var(--fg);font:inherit;text-align:right}
+.semana{display:flex;gap:10px;align-items:flex-end;height:140px}.dia-barra{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}.dia-barra i{width:100%;max-width:34px;background:var(--ac);border-radius:8px 8px 4px 4px;min-height:4px}.dia-barra i.passou{background:#f0a35e}.dia-barra small{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
 <header class="topo"><div class="wrap">
   <a class="logo" href="/painel"><i>↗</i>Shape AI</a>
   <nav class="abas" role="tablist">
-    <button data-aba="hoje" aria-selected="true">Hoje</button><button data-aba="treino">Treino</button><button data-aba="dieta">Dieta</button><button data-aba="medidas">Medidas</button>
+    <button data-aba="hoje" aria-selected="true">Hoje</button><button data-aba="calorias">Calorias</button><button data-aba="treino">Treino</button><button data-aba="dieta">Dieta</button><button data-aba="medidas">Medidas</button>
     <button data-aba="fotos">Fotos</button><button data-aba="ranking">Ranking</button><button data-aba="coach">Coach</button><button data-aba="receitas">Hormônios / Mounjaro</button><button data-aba="perfil">Perfil</button><button data-aba="plano">Plano</button>
   </nav>
   <button class="btn btn-ghost" id="sair">Sair</button>
@@ -95,9 +101,23 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
     <div class="cartao" style="margin-top:14px"><div class="cab"><h3>Check-in de hoje</h3><span class="dim" id="kcal-hoje"></span></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-pri" data-check="treino">Treinei hoje (+20)</button><button class="btn btn-sec" data-check="agua">Bati a meta de água (+5)</button><button class="btn btn-sec" data-check="sono">Dormi 7h+ (+5)</button>
-        <label class="btn btn-sec">Foto do prato (+10)<input type="file" accept="image/*" capture="environment" id="foto-prato" hidden></label>
+        <button class="btn btn-sec" data-ir="calorias">Fotografar o prato (+10)</button>
       </div><div class="msg" id="check-msg"></div></div>
     <div class="cartao" id="metas"></div>
+  </section>
+  <section data-painel="calorias" hidden>
+    <div class="cartao"><div class="cab"><h3>Calorias de hoje</h3><span class="dim" id="cal-restam"></span></div>
+      <div class="anel"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="anel-fundo"/><circle cx="60" cy="60" r="52" class="anel-cheio" id="anel" pathLength="100" stroke-dasharray="0 100"/></svg>
+        <div class="anel-txt"><b id="cal-total">0</b><small id="cal-meta">kcal</small></div></div>
+      <div class="macros" id="macros"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+        <label class="btn btn-pri">Fotografar o prato<input type="file" accept="image/*" capture="environment" id="cal-foto" hidden></label>
+        <label class="btn btn-sec">Escolher da galeria<input type="file" accept="image/*" id="cal-galeria" hidden></label>
+      </div>
+      <form class="cal-texto" id="cal-form"><input id="cal-desc" placeholder="Ou escreva: 2 ovos, 1 pão francês e café com leite" maxlength="500"><button class="btn btn-sec">Calcular</button></form>
+      <div class="msg" id="cal-msg"></div></div>
+    <div class="cartao"><h3 style="margin-bottom:10px">Refeições</h3><div id="cal-lista"></div></div>
+    <div class="cartao"><h3 style="margin-bottom:10px">Últimos 7 dias</h3><div class="semana" id="cal-semana"></div></div>
   </section>
   <section data-painel="treino" hidden><div class="cartao"><div class="cab"><h3>Treino da semana</h3><button class="btn btn-pri" id="gerar-treino">Montar meu treino</button></div><div class="msg" id="tr-msg"></div><div id="treino"></div></div></section>
   <section data-painel="dieta" hidden><div class="cartao"><div class="cab"><h3>Dieta dia a dia</h3><button class="btn btn-pri" id="gerar-dieta">Montar minha dieta</button></div><div class="msg" id="di-msg"></div><div id="dieta"></div></div></section>
@@ -151,7 +171,8 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
     <label>Meta de peso (kg)<input id="p-mpeso" type="number" step=".1"></label><label>Meta de BF (%)<input id="p-mbf" type="number" step=".1"></label><span></span>
     <label class="cheia">Sua rotina (horários de trabalho, sono, refeições)<textarea id="p-rot" rows="2"></textarea></label>
     <label class="cheia">Restrições e preferências (alergias, o que não come)<textarea id="p-res" rows="2"></textarea></label>
-    <button class="btn btn-pri cheia">Salvar perfil</button><div class="msg cheia" id="p-msg"></div></form></div></section>
+    <button class="btn btn-pri cheia">Salvar perfil</button><div class="msg cheia" id="p-msg"></div></form></div>
+    <div class="cartao"><h3 style="margin-bottom:6px">Privacidade</h3><p class="dim"><a href="/privacidade" style="color:var(--ac)">Política de privacidade</a> · <a href="/excluir-conta" style="color:var(--erro)">Excluir minha conta</a></p></div></section>
   <section data-painel="plano" hidden><div class="cartao" id="meu-plano"></div><div class="planos" id="planos"></div></section>
 </main>
 <div class="modal" id="m-entrar" hidden role="dialog" aria-modal="true" aria-labelledby="m-tit"><div class="caixa"><button class="x" data-fechar aria-label="Fechar">×</button></div></div>
@@ -174,7 +195,7 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
   function abrir(n) {
     $$('[data-aba]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.aba === n)))
     $$('[data-painel]').forEach((p) => (p.hidden = p.dataset.painel !== n)); history.replaceState(null, '', '#' + n)
-    ;({ hoje, treino, dieta, medidas, fotos, ranking, coach, receitas: () => { receitas(); hormonios() }, perfil, plano })[n]?.()
+    ;({ hoje, calorias, treino, dieta, medidas, fotos, ranking, coach, receitas: () => { receitas(); hormonios() }, perfil, plano })[n]?.()
   }
   $$('[data-aba]').forEach((b) => (b.onclick = () => abrir(b.dataset.aba)))
   document.addEventListener('click', (e) => { const g = e.target.closest('[data-ir]'); if (g) { e.preventDefault(); abrir(g.dataset.ir) } })
@@ -194,8 +215,39 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
       : '<p class="dim">Defina metas no perfil e registre medidas para ver o progresso.</p>')
   }
   $$('[data-check]').forEach((b) => (b.onclick = async () => { try { const r = await post('/api/checkin', { tipo: b.dataset.check, ref: new Date().toDateString() }); $('#check-msg').textContent = r.ganhou ? `+${r.ganhou} pontos!` : 'Já registrado hoje.'; $('#check-msg').className = 'msg'; hoje() } catch (e) { erro($('#check-msg'), e) } }))
-  $('#foto-prato').onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const kcal = prompt('Quantas calorias, mais ou menos? (opcional)') || 0
-    try { const r = await api(`/api/fotos?tipo=refeicao&kcal=${+kcal || 0}`, { method: 'POST', body: f }); $('#check-msg').textContent = `Prato registrado! +${r.ganhou} pontos`; hoje() } catch (err) { erro($('#check-msg'), err) } e.target.value = '' }
+  const fmt = (n) => Math.round(+n || 0).toLocaleString('pt-BR')
+  async function calorias() {
+    let d; try { d = await api('/api/diario') } catch (e) { return erro($('#cal-msg'), e) }
+    const meta = d.meta.calorias_alvo || 0, t = d.total
+    $('#cal-total').textContent = fmt(t.kcal); $('#cal-meta').textContent = meta ? `de ${fmt(meta)} kcal` : 'kcal (preencha perfil e peso para ver a meta)'
+    $('#anel').setAttribute('stroke-dasharray', `${meta ? Math.min(100, t.kcal / meta * 100) : 0} 100`)
+    $('#anel').classList.toggle('passou', !!meta && t.kcal > meta)
+    $('#cal-restam').textContent = meta ? (t.kcal <= meta ? `restam ${fmt(meta - t.kcal)} kcal` : `${fmt(t.kcal - meta)} kcal acima`) : ''
+    const mac = [['Proteína', t.proteina, d.meta.proteina_g], ['Carboidrato', t.carbo, d.meta.carboidrato_g], ['Gordura', t.gordura, d.meta.gordura_g]]
+    $('#macros').innerHTML = mac.map(([n, v, m]) => `<div><small>${n}</small><b>${fmt(v)} g</b><div class="barra"><i style="width:${m ? Math.min(100, v / m * 100) : 0}%"></i></div><small class="dim">${m ? 'meta ' + fmt(m) + ' g' : ''}</small></div>`).join('')
+    $('#cal-lista').innerHTML = d.refeicoes.length ? d.refeicoes.map((r) => `<div class="refeicao">${r.url ? `<img src="${r.url}" alt="" loading="lazy">` : '<div class="ref-ico">✎</div>'}
+      <div class="ref-corpo"><div class="cab" style="margin:0"><b>${esc(r.nome)}</b><b>${fmt(r.kcal)} kcal</b></div>
+      <small class="dim">${new Date(r.criado * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} · P ${fmt(r.proteina)} g · C ${fmt(r.carbo)} g · G ${fmt(r.gordura)} g</small>
+      <ul>${r.itens.map((i, k) => `<li><span>${esc(i.alimento)} <small class="dim">${esc(i.porcao)}</small></span><input type="number" min="0" value="${Math.round(i.kcal)}" data-ref="${r.id}" data-item="${k}" aria-label="kcal de ${esc(i.alimento)}"></li>`).join('')}</ul>
+      <button class="btn btn-ghost" data-apagar="${r.id}">Apagar</button></div></div>`).join('')
+      : `<p class="dim">Fotografe o prato antes de comer: a IA separa cada alimento, estima a porção e soma calorias e macros.${d.fotos_gratis_restantes != null ? ` Você tem ${d.fotos_gratis_restantes} fotos grátis hoje.` : ''}</p>`
+    $('#cal-lista').dataset.json = JSON.stringify(d.refeicoes)
+    const max = Math.max(meta, ...d.semana.map((x) => x.kcal), 1)
+    $('#cal-semana').innerHTML = d.semana.length ? d.semana.map((x) => `<div class="dia-barra" title="${fmt(x.kcal)} kcal"><i style="height:${x.kcal / max * 100}%" class="${meta && x.kcal > meta ? 'passou' : ''}"></i><small>${DIAS[(new Date(x.dia + 'T12:00').getDay() + 6) % 7]}</small></div>`).join('') : '<p class="dim">Registre as refeições para ver a semana.</p>'
+  }
+  async function enviarPrato(e) { const f = e.target.files[0]; if (!f) return; e.target.value = ''
+    $('#cal-msg').textContent = 'Lendo o prato…'; $('#cal-msg').className = 'msg'
+    try { const r = await api('/api/diario/foto', { method: 'POST', body: f }); $('#cal-msg').textContent = `${r.nome}: ${fmt(r.kcal)} kcal${r.ganhou ? ` · +${r.ganhou} pontos` : ''}. ${r.dica || ''}`; calorias() } catch (err) { erro($('#cal-msg'), err) } }
+  $('#cal-foto').onchange = enviarPrato; $('#cal-galeria').onchange = enviarPrato
+  $('#cal-form').onsubmit = async (e) => { e.preventDefault(); const texto = $('#cal-desc').value.trim(); if (!texto) return
+    $('#cal-msg').textContent = 'Calculando…'; $('#cal-msg').className = 'msg'
+    try { const r = await post('/api/diario/texto', { texto }); $('#cal-desc').value = ''; $('#cal-msg').textContent = `${r.nome}: ${fmt(r.kcal)} kcal. ${r.dica || ''}`; calorias() } catch (err) { erro($('#cal-msg'), err) } }
+  $('#cal-lista').addEventListener('change', async (e) => { const i = e.target.closest('[data-item]'); if (!i) return
+    const r = JSON.parse($('#cal-lista').dataset.json).find((x) => x.id === +i.dataset.ref); const it = r.itens[+i.dataset.item], novo = Math.max(0, +i.value || 0)
+    const f = it.kcal ? novo / it.kcal : 1; Object.assign(it, { kcal: novo, proteina: it.proteina * f, carbo: it.carbo * f, gordura: it.gordura * f })
+    try { await api(`/api/diario/${r.id}`, { method: 'PUT', body: JSON.stringify({ itens: r.itens }) }); calorias() } catch (err) { erro($('#cal-msg'), err) } })
+  $('#cal-lista').addEventListener('click', async (e) => { const b = e.target.closest('[data-apagar]'); if (!b || !confirm('Apagar esta refeição?')) return
+    await api(`/api/diario/${b.dataset.apagar}`, { method: 'DELETE' }); calorias() })
 
   const MPT = { abdominals: 'abdômen', abductors: 'abdutores', adductors: 'adutores', biceps: 'bíceps', calves: 'panturrilhas', chest: 'peito', forearms: 'antebraços', glutes: 'glúteos', hamstrings: 'posteriores', lats: 'dorsais', 'lower back': 'lombar', 'middle back': 'meio das costas', neck: 'pescoço', quadriceps: 'quadríceps', shoulders: 'ombros', traps: 'trapézio', triceps: 'tríceps' }
   const htmlEx = (x) => `<div class="ex2" data-ex="${esc(x.id || x.nome)}" data-nome="${esc(x.nome)}">
@@ -319,5 +371,6 @@ main.p{width:min(1100px,100%);margin:0 auto;padding:96px 24px 80px}
 <script src="/s/corpo.js"></script>
 <script src="/s/login.js"></script>
 <script src="/s/olho.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {})</script>
 </body>
 </html>

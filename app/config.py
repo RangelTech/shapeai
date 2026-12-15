@@ -6,6 +6,9 @@ import os
 from dataclasses import dataclass, field
 
 
+UPLOAD_SHA256 = "19:53:BE:0C:EA:D9:31:A6:BD:65:87:0C:E5:0D:7E:FA:DA:F6:CE:A1:2D:07:34:1B:A1:7C:19:E9:D9:FC:8D:66"
+
+
 @dataclass
 class Config:
     dados: str = "/data"
@@ -31,6 +34,9 @@ class Config:
     lancamento_ate: str = "2026-12-15"
     # parceiros (academias pelo Caixaí): {"caixai": "<token>"}; o parceiro cria a conta do aluno e libera o plano
     parceiros: dict = field(default_factory=dict)
+    # app Android (Trusted Web Activity): pacote e impressões SHA-256 das chaves (upload + assinatura da Play)
+    twa_pacote: str = "net.rangeltech.shape"
+    twa_sha256: list = field(default_factory=list)
     dev: bool = False
 
 
@@ -59,5 +65,8 @@ def carregar() -> Config:
         demo_senha=e("SHAPEAI_DEMO_SENHA", ""),
         lancamento_ate=e("SHAPEAI_LANCAMENTO_ATE", "2026-12-15"),
         parceiros=json.loads(e("SHAPEAI_PARCEIROS", "") or "{}"),
+        twa_pacote=e("SHAPEAI_TWA_PACOTE", "net.rangeltech.shape"),
+        # padrão: chave de upload (cofre shapeai-android.env); depois da 1ª subida, somar a da "Assinatura de apps do Google Play"
+        twa_sha256=[x.strip() for x in e("SHAPEAI_TWA_SHA256", UPLOAD_SHA256).split(",") if x.strip()],
         dev=e("SHAPEAI_DEV", "") == "1",
     )
