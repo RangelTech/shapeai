@@ -43,10 +43,10 @@ ERRO_HERMES = re.compile(r"didn't answer after \d+ attempts|temporarily unavaila
 MAX_FOTO = 12 * 1024 * 1024
 
 PLANOS = {
-    "pro": {"nome": "Pro", "preco": 39.90, "depois": 59.90,
+    "pro": {"nome": "Pro", "preco": 59.90,
             "itens": ["Treino da semana com vídeo de cada exercício", "Dieta dia a dia com horários e calorias", "Chat sem limite com o seu coach",
                       "Tabela de substituições pelo chat", "Ranking, níveis e sequência"]},
-    "elite": {"nome": "Elite", "preco": 79.90, "depois": 119.90,
+    "elite": {"nome": "Elite", "preco": 119.90,
               "itens": ["Tudo do Pro", "Planos refeitos toda semana conforme a evolução", "Linha do tempo de fotos ilimitada",
                         "Protocolo hormonal e de tirzepatida com gráfico da curva", "Calendário de aplicações com lembrete", "Prioridade na fila da IA"]},
 }

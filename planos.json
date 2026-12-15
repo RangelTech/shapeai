@@ -7,12 +7,12 @@
     {
       "codigo": "pro",
       "nome": "Pro",
-      "preco": 39.9
+      "preco": 59.9
     },
     {
       "codigo": "elite",
       "nome": "Elite",
-      "preco": 79.9
+      "preco": 119.9
     }
   ],
   "cakto": {
