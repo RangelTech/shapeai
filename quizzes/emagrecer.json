@@ -2,7 +2,7 @@
  "titulo": "Plano Shape 28 dias",
  "titulo_pagina": "Plano Shape 28 dias | Shape",
  "descricao": "Responda 10 perguntas e veja na hora as suas calorias e o seu treino do dia 1.",
- "rodape": "Shape · Rangel Tech · Este conteúdo não substitui orientação de médico, nutricionista ou educador físico.",
+ "rodape": "Shape · Rangel Tech",
  "capa": {
   "titulo": "Seu cardápio e seu treino, calculados para o seu corpo.",
   "texto": "Responda 10 perguntas e veja na hora as suas calorias e o seu treino do dia 1.",
@@ -195,10 +195,6 @@
    {
     "p": "É dieta da moda?",
     "r": "Não. É comida de mercado (arroz, feijão, frango, ovo, fruta) em porções calculadas para a sua meta."
-   },
-   {
-    "p": "Substitui nutricionista ou médico?",
-    "r": "Não. É um plano geral de hábitos e treino. Quem tem doença, está grávida ou usa remédio para emagrecer deve mostrar o plano ao seu profissional."
    },
    {
     "p": "Como recebo?",

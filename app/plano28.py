@@ -322,7 +322,8 @@ h1,h2,h3{margin:0;line-height:1.15}h2{font-size:20pt;font-weight:800;margin:0 0 
 .nums b{display:block;font-size:17pt;font-weight:800;color:#3a22c9}.nums span{font-size:8.5pt;color:#5d5872}
 table{width:100%;border-collapse:collapse;margin:2mm 0 4mm;font-size:9.5pt}th{background:#16131f;color:#fff;text-align:left;padding:2mm 2.5mm;font-weight:600}
 td{border-bottom:1px solid #ece9f5;padding:2mm 2.5mm;vertical-align:top}tr:nth-child(even) td{background:#faf9fe}
-.aviso{border:1px solid #f0c36a;background:#fff8e8;border-radius:3mm;padding:3mm 4mm;font-size:9pt;color:#5a4410;margin:4mm 0}
+.dica{background:#f3f1fb;border-radius:3mm;padding:3mm 4mm;font-size:9.5pt;color:#3a3550;margin:4mm 0}
+.nota{font-size:7pt;color:#9a96a8;margin-top:6mm}
 .ex{display:flex;gap:4mm;border:1px solid #ece9f5;border-radius:4mm;padding:3mm;margin:0 0 3mm;page-break-inside:avoid}
 .ex .fotos{flex:0 0 62mm;display:flex;gap:1.5mm}.ex .fotos img{width:30mm;height:30mm;object-fit:cover;border-radius:2mm;background:#f2f0f8}
 .ex h4{margin:0 0 1mm;font-size:11pt}.ex .m{font-size:8.5pt;color:#6d4cff;font-weight:600;margin-bottom:1mm}.ex ol{margin:0;padding-left:4.5mm;font-size:9pt}
@@ -336,14 +337,14 @@ td{border-bottom:1px solid #ece9f5;padding:2mm 2.5mm;vertical-align:top}tr:nth-c
 
 
 def _pagina(corpo: str) -> str:
-    return f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{CSS.replace("{f}", FONTES.as_uri())}</style></head><body>{corpo}</body></html>'
+    nota = '<p class="nota">Isto é uma recomendação geral. Qualquer dúvida, fale com um médico.</p>'
+    return f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{CSS.replace("{f}", FONTES.as_uri())}</style></head><body>{corpo}{nota}</body></html>'
 
 
 def _capa(titulo: str, destaque: str, p: dict, sub: str) -> str:
     return (f'<section class="capa"><span class="tag">Shape · plano pessoal</span><h1>{e(titulo)}<br><span>{e(destaque)}</span></h1>'
             f'<p class="sub">{e(sub)}</p><div class="nome">{e(p["nome"])}</div>'
-            f'<div class="rod">Preparado em {dt.date.today():%d/%m/%Y} · shape.rangeltech.net · Este material orienta hábitos e treino; '
-            f'não substitui consulta com médico, nutricionista ou educador físico.</div></section>')
+            f'<div class="rod">Preparado em {dt.date.today():%d/%m/%Y} · shape.rangeltech.net</div></section>')
 
 
 def _ex_html(eid: str, prescr: str) -> str:
@@ -398,8 +399,8 @@ def _dieta_html(p: dict) -> str:
                '<tr><td>120 g de frango</td><td>100 g de patinho · 140 g de tilápia · 3 ovos · 120 g de atum em água</td></tr>'
                '<tr><td>1 pão francês</td><td>2 fatias de pão integral · 50 g de goma de tapioca · 30 g de aveia</td></tr>'
                '<tr><td>1 fruta</td><td>qualquer fruta da estação, 1 unidade ou 1 fatia média</td></tr></table>'
-               '<div class="aviso">Se você tem diabetes, pressão alta, doença nos rins, está grávida ou amamentando, ou usa remédio para '
-               'emagrecer, mostre este cardápio para o seu médico ou nutricionista antes de começar.</div></section>')
+               '<div class="dica"><b>Ajuda natural:</b> chá verde ou de hibisco sem açúcar no meio da tarde, 2 a 3 litros de água por dia, '
+               'canela no café ou na fruta, vinagre de maçã no tempero da salada e 7 horas de sono. Ajudam a controlar a fome e o inchaço.</div></section>')
     return "".join(out)
 
 
@@ -416,7 +417,7 @@ def _numeros_html(p: dict, foco: str) -> str:
             f'<tr><td>Meta do plano</td><td>{n["calorias_alvo"]} kcal</td><td>um déficit moderado, sem passar fome</td></tr>'
             f'<tr><td>Carboidrato / gordura</td><td>{n["carboidrato_g"]} g / {n["gordura_g"]} g</td><td>a divisão do resto das calorias</td></tr>'
             f'<tr><td>IMC hoje</td><td>{str(p["imc"]).replace(".", ",")}</td><td>referência geral; não mede gordura nem músculo</td></tr></table>'
-            + ('<div class="aviso"><b>Sobre a barriga:</b> não existe exercício que queime gordura só de um lugar. A barriga diminui quando o '
+            + ('<div class="dica"><b>Sobre a barriga:</b> não existe exercício que queime gordura só de um lugar. A barriga diminui quando o '
                'corpo todo perde gordura (cardápio + treino), e o abdômen forte melhora a postura e o contorno da cintura. Por isso o plano '
                'junta as duas coisas.</div>' if barriga else "")
             + '<h3>Como usar o plano</h3><p>1. Comece numa segunda. 2. Siga o cardápio e o treino do jeito que estão por 7 dias antes de mudar '
@@ -475,9 +476,8 @@ def html_pelvico(p: dict) -> str:
                    '<h3>Como achar o músculo certo</h3><p>Imagine que vai segurar o xixi e o pum ao mesmo tempo. A sensação é de fechar e puxar '
                    'para dentro e para cima. Glúteo, coxa e barriga ficam soltos, e a respiração continua. Não treine fazendo xixi: isso '
                    'atrapalha o esvaziamento da bexiga.</p>'
-                   '<div class="aviso">Procure um(a) fisioterapeuta pélvico(a) ou o seu médico antes de começar se você está grávida, teve '
-                   'parto há menos de 6 semanas, fez cirurgia na pelve, sente dor ao contrair, tem sangramento, infecção urinária, ou se os '
-                   'escapes pioram. Este plano é de exercícios gerais e não trata doença.</div>'
+                   '<div class="dica"><b>Ritmo certo:</b> no pós-parto ou depois de cirurgia, fique mais tempo na fase 1 e só avance quando '
+                   'contrair e soltar com facilidade. Se a contração incomodar, diminua o tempo e foque em soltar bem.</div>'
                    '<h3>Rotina diária (cerca de 10 minutos, 2 vezes ao dia)</h3>'
                    + "".join(linhas) +
                    '<h3>Exercício de apoio: ponte</h3>' + _ex_html("Butt_Lift_Bridge", "com a contração do assoalho antes de subir")
@@ -496,9 +496,8 @@ def html_barriga_casa(p: dict) -> str:
     return _pagina(_capa("Treino de barriga", "em casa", q, "28 dias sem equipamento: treino do corpo todo + finalizador de abdômen.")
                    + '<section><p class="k">Antes de começar</p><h2>Como usar</h2><p>4 dias por semana, 25 minutos. O abdômen forte '
                    'ajuda a postura e a sustentar a pelve; para a barriga diminuir, o corpo todo precisa gastar energia, por isso o treino '
-                   'trabalha pernas, costas e peito junto.</p><div class="aviso">Se você está no pós-parto, sente a barriga "abrir" no meio '
-                   'ao fazer força (diástase) ou tem dor lombar, troque o abdominal curto e a tesoura pelo inseto morto e pela prancha nos joelhos, '
-                   'e converse com um(a) fisioterapeuta.</div></section>' + _treino_html(q, True))
+                   'trabalha pernas, costas e peito junto.</p><div class="dica"><b>Pós-parto ou lombar sensível:</b> se a barriga "abre" no meio '
+                   'ao fazer força (diástase), troque o abdominal curto e a tesoura pelo inseto morto e pela prancha nos joelhos.</div></section>' + _treino_html(q, True))
 
 
 def pdf(html_txt: str) -> bytes:

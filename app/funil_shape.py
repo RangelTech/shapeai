@@ -33,7 +33,7 @@ def previa(lead: dict) -> dict:
                 "texto": "Semana 1, deitado(a): contração lenta de 3 segundos, 8 vezes, sempre soltando por completo. "
                          "Imagine segurar o xixi e o pum ao mesmo tempo, sem apertar o glúteo e sem prender a respiração.",
                 "bloqueado": [{"titulo": "As 4 fases, exercício por exercício"}, {"titulo": "Contração rápida, elevador e o truque da tosse"},
-                              {"titulo": "Quando procurar fisioterapeuta"}, {"titulo": "Registro de 28 dias com o seu nome"}]}
+                              {"titulo": "Como medir a sua evolução"}, {"titulo": "Registro de 28 dias com o seu nome"}]}
     if porta not in ("emagrecer", "barriga"):
         raise FunilErro("Página não encontrada.", 404)
     n = p["num"]
