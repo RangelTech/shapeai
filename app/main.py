@@ -251,11 +251,12 @@ def criar_app(cfg: Config | None = None, llm=None, visao=None) -> FastAPI:
         try:
             sexo = "f" if str(b.get("sexo")) == "f" else "m"
             alt, peso, idade_ = float(b["altura_cm"]), float(b["peso"]), int(b["idade"])
-            bf = fitness.gordura_marinha(sexo, alt, float(b["pescoco"]), float(b["cintura"]), float(b.get("quadril") or 0) or None)
+            # o quiz de anúncio não pede fita métrica: sem pescoço e cintura, devolve só as calorias
+            bf = fitness.gordura_marinha(sexo, alt, float(b["pescoco"]), float(b["cintura"]), float(b.get("quadril") or 0) or None) if b.get("pescoco") and b.get("cintura") else None
         except (KeyError, TypeError, ValueError) as e:
             claro = isinstance(e, ValueError) and any(p in str(e) for p in ("cintura", "quadril", "medidas"))
             raise HTTPException(422, str(e) if claro else "confira as medidas")
-        return {"bf": bf, "categoria": fitness.categoria_bf(sexo, bf),
+        return {"bf": bf, "categoria": fitness.categoria_bf(sexo, bf) if bf is not None else None,
                 **fitness.gasto(sexo, peso, alt, idade_, str(b.get("atividade") or "moderado"), str(b.get("objetivo") or "emagrecer"))}
 
     # ------------------------------------------------ perfil, medidas, metas
@@ -760,6 +761,11 @@ Cada item exige dose_mg maior que zero e a_cada_dias e semanas explicitamente de
     @app.get("/", response_class=HTMLResponse)
     def inicio():
         return FileResponse(ESTATICO / "index.html")
+
+    @app.get("/quiz", response_class=HTMLResponse)
+    def quiz():
+        """Funil de anúncio: perguntas rápidas → meta de calorias e prazo → cadastro."""
+        return FileResponse(ESTATICO / "quiz.html")
 
     # ------------------------------------------------ app instalável (PWA) e Play Store (TWA)
     @app.get("/sw.js")

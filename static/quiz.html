@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shape: descubra quantas calorias você precisa para emagrecer</title>
+<meta name="description" content="Responda 7 perguntas rápidas e veja sua meta de calorias, proteína e em quanto tempo você chega no seu peso.">
+<meta property="og:title" content="Quanto tempo falta para o seu shape? Faça o teste em 1 minuto">
+<meta property="og:description" content="7 perguntas, meta de calorias e prazo para o seu peso. Grátis.">
+<meta property="og:image" content="https://shape.rangeltech.net/s/app/icone-512.png">
+<meta name="theme-color" content="#040605"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/s/app/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/s/estilo.css">
+<style>
+:root{--ac:#7CFFB2;--ac2:#3ad7ff;--bg:#040605;--bg2:#08100b;--card:#0d1611;--bd:#1b2a21;--fg:#f2f7f3;--mut:#93a89a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1200px 600px at 50% -200px,#0f2a1b 0,var(--bg) 60%);min-height:100vh}
+.q{max-width:560px;margin:0 auto;padding:20px 20px 120px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:20px}.top a{color:var(--fg);text-decoration:none;font-weight:800;display:flex;gap:8px;align-items:center}
+.top a i{font-style:normal;background:var(--ac);color:#03140a;border-radius:8px;width:28px;height:28px;display:grid;place-items:center}
+.barra{flex:1;height:6px;background:var(--bd);border-radius:9px;overflow:hidden}.barra b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .35s}
+.passo{display:none;animation:ent .3s ease}.passo.on{display:block}@keyframes ent{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font:400 40px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:8px 0 10px}h1 em{color:var(--ac);font-style:normal}
+h2{font-size:24px;line-height:1.2;margin:8px 0 6px}.sub{color:var(--mut);margin:0 0 20px}
+.ops{display:grid;gap:12px}.op{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:16px;padding:16px 18px;font:600 16px Inter,sans-serif;cursor:pointer;transition:.2s}
+.op:hover,.op.sel{border-color:var(--ac);background:#10221a}.op span{font-size:24px}
+.campo{display:grid;gap:6px;margin-bottom:14px}.campo label{font-weight:600;font-size:14px;color:var(--mut)}
+.campo input{background:var(--card);border:1px solid var(--bd);color:var(--fg);border-radius:12px;padding:14px 16px;font:600 20px Inter,sans-serif;width:100%}
+.campo input:focus{outline:none;border-color:var(--ac)}.duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ir{display:block;width:100%;margin-top:8px;background:var(--ac);color:#03140a;border:0;border-radius:999px;padding:16px;font:800 17px Inter,sans-serif;cursor:pointer}
+.ir:disabled{opacity:.4;cursor:default}.voltar{background:none;border:0;color:var(--mut);margin-top:12px;cursor:pointer;font:500 14px Inter,sans-serif}
+.erro{color:#ff8a8a;font-size:14px;min-height:20px}
+.load{text-align:center;padding:60px 0}.anel{width:64px;height:64px;border-radius:50%;border:5px solid var(--bd);border-top-color:var(--ac);margin:0 auto 20px;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.load li{list-style:none;color:var(--mut);margin:6px 0;opacity:0;transition:.4s}.load li.ok{opacity:1;color:var(--fg)}
+.res{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:22px;margin:16px 0}
+.grande{font:400 64px/1 Anton,Impact,sans-serif;color:var(--ac)}.grande small{font:600 16px Inter;color:var(--mut);margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.kpis div{background:var(--bg2);border-radius:12px;padding:10px;text-align:center}.kpis b{display:block;font-size:20px}.kpis span{font-size:12px;color:var(--mut)}
+.prazo{display:flex;align-items:center;gap:14px}.prazo .grande{font-size:48px}
+.lista{margin:0;padding-left:20px;color:var(--mut)}.lista li{margin:6px 0}.lista b{color:var(--fg)}
+.fixo{position:fixed;left:0;right:0;bottom:0;padding:12px 20px 18px;background:linear-gradient(transparent,var(--bg) 35%)}.fixo .ir{max-width:520px;margin:0 auto}
+.mini{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+</style></head>
+<body><main class="q">
+<div class="top"><a href="/"><i>S</i>Shape</a><div class="barra"><b id="bar"></b></div></div>
+
+<section class="passo on" data-p="0">
+  <h1>Quanto tempo falta para o <em>seu shape?</em></h1>
+  <p class="sub">7 perguntas, 1 minuto. No fim você vê sua meta de calorias por dia e a data provável de chegar no seu peso.</p>
+  <h2>Qual é o seu objetivo?</h2>
+  <div class="ops" data-campo="objetivo">
+    <button class="op" data-v="emagrecer"><span>🔥</span>Emagrecer e perder barriga</button>
+    <button class="op" data-v="definir"><span>💎</span>Definir o corpo</button>
+    <button class="op" data-v="ganhar_massa"><span>💪</span>Ganhar massa muscular</button>
+  </div>
+</section>
+<section class="passo" data-p="1"><h2>Você é…</h2><p class="sub">O corpo de homens e mulheres gasta energia de jeito diferente.</p>
+  <div class="ops" data-campo="sexo"><button class="op" data-v="f"><span>👩</span>Mulher</button><button class="op" data-v="m"><span>👨</span>Homem</button></div></section>
+<section class="passo" data-p="2"><h2>Qual é a sua idade?</h2><p class="sub">Depois dos 30, o metabolismo desacelera um pouco a cada ano.</p>
+  <div class="campo"><label for="idade">Idade</label><input id="idade" type="number" inputmode="numeric" min="14" max="90" placeholder="Ex.: 34"></div>
+  <div class="erro"></div><button class="ir" data-ok>Continuar</button></section>
+<section class="passo" data-p="3"><h2>Altura e peso de hoje</h2><p class="sub">Sem julgamento: é só o ponto de partida.</p>
+  <div class="duas"><div class="campo"><label for="altura">Altura (cm)</label><input id="altura" type="number" inputmode="numeric" placeholder="165"></div>
+  <div class="campo"><label for="peso">Peso (kg)</label><input id="peso" type="number" inputmode="decimal" step="0.1" placeholder="72"></div></div>
+  <div class="erro"></div><button class="ir" data-ok>Continuar</button></section>
+<section class="passo" data-p="4"><h2>E qual peso você quer chegar?</h2><p class="sub">Coloque um número que te deixaria feliz.</p>
+  <div class="campo"><label for="meta">Peso desejado (kg)</label><input id="meta" type="number" inputmode="decimal" step="0.1" placeholder="64"></div>
+  <div class="erro"></div><button class="ir" data-ok>Continuar</button></section>
+<section class="passo" data-p="5"><h2>Como é a sua rotina?</h2><p class="sub">Conte treino e o dia a dia.</p>
+  <div class="ops" data-campo="atividade">
+    <button class="op" data-v="sedentario"><span>🛋️</span>Fico sentada(o) quase o dia todo</button>
+    <button class="op" data-v="leve"><span>🚶</span>Ando um pouco ou treino 1 a 2x por semana</button>
+    <button class="op" data-v="moderado"><span>🏃</span>Treino 3 a 4x por semana</button>
+    <button class="op" data-v="intenso"><span>🏋️</span>Treino 5x ou mais por semana</button>
+  </div></section>
+<section class="passo" data-p="6"><h2>O que mais te atrapalha hoje?</h2><p class="sub">O Shape monta o plano em volta disso.</p>
+  <div class="ops" data-campo="dificuldade">
+    <button class="op" data-v="fome"><span>🌙</span>Fome e beliscos à noite</button>
+    <button class="op" data-v="tempo"><span>⏱️</span>Falta de tempo</button>
+    <button class="op" data-v="comer"><span>🍽️</span>Não sei o que comer nem quanto</button>
+    <button class="op" data-v="sanfona"><span>🎢</span>Emagreço e volto a engordar</button>
+    <button class="op" data-v="motivacao"><span>😮‍💨</span>Começo animada(o) e desisto</button>
+  </div></section>
+<section class="passo" data-p="7"><div class="load"><div class="anel"></div><h2>Montando o seu plano…</h2>
+  <ul><li>Calculando o seu gasto do dia</li><li>Definindo a meta de calorias</li><li>Ajustando a proteína para preservar músculo</li><li>Estimando a data da sua meta</li></ul></div></section>
+
+<section class="passo" data-p="8">
+  <h2 id="r-tit">Seu plano está pronto</h2><p class="sub" id="r-sub"></p>
+  <div class="res"><div style="color:var(--mut);font-weight:600">Sua meta por dia</div><div class="grande"><span id="r-kcal">—</span><small>kcal</small></div>
+    <div class="kpis"><div><b id="r-p">—</b><span>proteína</span></div><div><b id="r-c">—</b><span>carboidrato</span></div><div><b id="r-a">—</b><span>água</span></div></div></div>
+  <div class="res prazo" id="r-prazo-box"><div class="grande" id="r-sem">—</div><div><b id="r-data">—</b><div style="color:var(--mut);font-size:14px" id="r-ritmo"></div></div></div>
+  <div class="res"><b>No Shape, isso vira rotina:</b><ul class="lista">
+    <li><b>Calorias por foto:</b> fotografe o prato e veja as calorias na hora.</li>
+    <li><b>Dieta dia a dia</b> já dentro de <span id="r-kcal2">—</span> kcal, com trocas pelo chat.</li>
+    <li><b>Treino da semana</b> com vídeo de cada exercício.</li>
+    <li id="r-dif"></li></ul></div>
+  <p class="mini">Estimativa pela fórmula de Mifflin-St Jeor. Não substitui acompanhamento profissional de saúde.</p>
+</section>
+</main>
+<div class="fixo" id="fixo" hidden><button class="ir" data-entrar="codigo">Criar minha conta grátis e ver o plano</button><p class="mini">Grátis para começar · leva 30 segundos</p></div>
+<div class="modal" id="m-entrar" hidden role="dialog" aria-modal="true" aria-labelledby="m-tit"><div class="caixa"><button class="x" data-fechar aria-label="Fechar">×</button></div></div>
+<script src="/s/login.js" data-conta="/api/conta" data-destino="/painel?origem=quiz"></script>
+<script>
+(() => {
+  const R = {}; let at = 0; const TOTAL = 8
+  const $ = (s, c = document) => c.querySelector(s), $$ = (s, c = document) => [...c.querySelectorAll(s)]
+  const ir = (n) => {
+    if (n === 4 && R.objetivo === 'ganhar_massa') n = at < 4 ? 5 : 3
+    $$('.passo').forEach((p) => p.classList.toggle('on', +p.dataset.p === n)); at = n
+    $('#bar').style.width = Math.min(100, (n / TOTAL) * 100) + '%'; scrollTo(0, 0)
+    const inp = $('.passo.on input'); if (inp) setTimeout(() => inp.focus(), 50)
+    if (n === 7) calcular()
+  }
+  $$('.ops').forEach((g) => g.addEventListener('click', (e) => {
+    const b = e.target.closest('.op'); if (!b) return
+    $$('.op', g).forEach((o) => o.classList.toggle('sel', o === b)); R[g.dataset.campo] = b.dataset.v
+    setTimeout(() => ir(at + 1), 180)
+  }))
+  const num = (id) => parseFloat(($('#' + id).value || '').replace(',', '.'))
+  const valida = {
+    2: () => { R.idade = num('idade'); return R.idade >= 14 && R.idade <= 90 || 'Coloque uma idade entre 14 e 90.' },
+    3: () => { R.altura_cm = num('altura'); R.peso = num('peso'); return (R.altura_cm >= 120 && R.altura_cm <= 230 && R.peso >= 35 && R.peso <= 300) || 'Confira altura (em cm) e peso (em kg).' },
+    4: () => { R.meta = num('meta'); return (R.meta >= 35 && R.meta < R.peso) || 'A meta precisa ser menor que o peso de hoje.' },
+  }
+  $$('[data-ok]').forEach((b) => b.addEventListener('click', () => {
+    const v = valida[at](); const er = $('.passo.on .erro')
+    if (v !== true) { er.textContent = v; return } er.textContent = ''; ir(at + 1)
+  }))
+  $$('input').forEach((i) => i.addEventListener('keydown', (e) => { if (e.key === 'Enter') $('.passo.on [data-ok]').click() }))
+  const DIF = { fome: '<b>Fome à noite:</b> o plano guarda calorias para um lanche da noite que segura a vontade.',
+    tempo: '<b>Pouco tempo:</b> treinos de 30 a 40 minutos e refeições simples, de montar em 10 minutos.',
+    comer: '<b>Sem dúvida do que comer:</b> cardápio pronto com quantidades e lista de trocas.',
+    sanfona: '<b>Contra o efeito sanfona:</b> perda gradual, proteína alta e acompanhamento semanal do peso.',
+    motivacao: '<b>Para não desistir:</b> check-ins, pontos, ranking e sequência de dias para te manter no jogo.' }
+  async function calcular() {
+    const lis = $$('.load li'); lis.forEach((l, i) => setTimeout(() => l.classList.add('ok'), 450 * (i + 1)))
+    let d = null
+    try {
+      const r = await fetch('/api/calcular', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sexo: R.sexo, altura_cm: R.altura_cm, peso: R.peso, idade: R.idade, atividade: R.atividade, objetivo: R.objetivo }) })
+      if (r.ok) d = await r.json()
+    } catch {}
+    setTimeout(() => mostrar(d), 2300)
+  }
+  function mostrar(d) {
+    if (!d) { $('#r-sub').textContent = 'Não consegui calcular agora. Crie sua conta e o Shape calcula lá dentro.'; ir(8); $('#fixo').hidden = false; return }
+    const br = (n) => Number(n).toLocaleString('pt-BR')
+    $('#r-kcal').textContent = br(d.calorias_alvo); $('#r-kcal2').textContent = br(d.calorias_alvo)
+    $('#r-p').textContent = d.proteina_g + ' g'; $('#r-c').textContent = d.carboidrato_g + ' g'; $('#r-a').textContent = (d.agua_ml / 1000).toFixed(1).replace('.', ',') + ' L'
+    $('#r-dif').innerHTML = DIF[R.dificuldade] || ''
+    if (R.objetivo === 'ganhar_massa') {
+      $('#r-tit').textContent = 'Seu plano para ganhar massa'; $('#r-sub').textContent = `Você gasta cerca de ${br(d.gasto_diario)} kcal por dia. Para crescer, a meta fica um pouco acima disso.`
+      $('#r-sem').textContent = '+0,25'; $('#r-data').textContent = 'kg por semana é um ganho limpo'; $('#r-ritmo').textContent = 'Mais que isso costuma virar gordura.'
+    } else {
+      const deficit = Math.max(150, d.gasto_diario - d.calorias_alvo)
+      const kgSem = Math.min(1, Math.max(0.3, (deficit * 7) / 7700)), perder = R.peso - R.meta
+      const sem = Math.max(1, Math.ceil(perder / kgSem)), data = new Date(Date.now() + sem * 7 * 864e5)
+      $('#r-tit').textContent = `Você pode chegar a ${br(R.meta)} kg em cerca de ${sem} semanas`
+      $('#r-sub').textContent = `Você gasta cerca de ${br(d.gasto_diario)} kcal por dia. Comendo perto de ${br(d.calorias_alvo)} kcal, você perde peso sem passar fome.`
+      $('#r-sem').textContent = sem + ' sem'; $('#r-data').textContent = 'Meta provável: ' + data.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+      $('#r-ritmo').textContent = `Ritmo de ${kgSem.toFixed(1).replace('.', ',')} kg por semana, ${br(perder.toFixed(1))} kg no total.`
+    }
+    try { localStorage.setItem('shape_quiz', JSON.stringify({ ...R, ...d, em: Date.now() })) } catch {}
+    ir(8); $('#fixo').hidden = false
+  }
+})()
+</script>
+</body></html>

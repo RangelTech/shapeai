@@ -58,6 +58,14 @@ def test_calculadora_publica(amb):
     assert r.status_code == 200 and r.json()["bf"] > 10 and r.json()["calorias_alvo"] > 1500
 
 
+def test_quiz_sem_fita_metrica(amb):
+    c = TestClient(amb.app)
+    r = c.post("/api/calcular", json={"sexo": "f", "altura_cm": 163, "peso": 78, "idade": 38, "atividade": "leve", "objetivo": "emagrecer"})
+    assert r.status_code == 200 and r.json()["bf"] is None and r.json()["calorias_alvo"] >= 1200
+    q = c.get("/quiz")
+    assert q.status_code == 200 and "data-entrar" in q.text and "/api/calcular" in q.text and "médico" not in q.text
+
+
 def test_fluxo_completo(amb):
     c = amb
     assert c.post("/api/medidas", json={"peso": 82}).status_code == 409
