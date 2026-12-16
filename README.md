@@ -1,12 +1,12 @@
 <!-- readme-padrao -->
 # Shape AI
 
-> Coach de treino, dieta e evolução com IA, no celular. Monta o treino (com vídeo de cada exercício) e a dieta casados com a rotina da pessoa, calcula o BF, acompanha medidas e fotos, organiza a tirzepatida pela planilha da doutora e, a partir da foto da receita do médico, monta a aba Hormônios (ampolas, doses, gráfico da curva, calendário e guia de aplicação). Tem ranking semanal com pontos e níveis. Pro R$ 39,90 e Elite R$ 79,90 pela Cakto.
+> Coach de treino, dieta e evolução com IA, no celular. Monta o treino (com vídeo de cada exercício) e a dieta casados com a rotina da pessoa, calcula o BF, acompanha medidas e fotos, organiza a tirzepatida pela planilha da doutora e, a partir da foto da receita do médico, monta a aba Hormônios (ampolas, doses, gráfico da curva, calendário e guia de aplicação). Tem ranking semanal com pontos e níveis. Pro R$ 59,90 e Elite R$ 119,90 pela Cakto.
 
 ![Tela inicial do Shape AI](docs/img/landing.webp)
 
 ## O que é
-Coach de treino, dieta e evolução com IA, no celular. Monta o treino (com vídeo de cada exercício) e a dieta casados com a rotina da pessoa, calcula o BF, acompanha medidas e fotos, organiza a tirzepatida pela planilha da doutora e, a partir da foto da receita do médico, monta a aba Hormônios (ampolas, doses, gráfico da curva, calendário e guia de aplicação). Tem ranking semanal com pontos e níveis. Pro R$ 39,90 e Elite R$ 79,90 pela Cakto.
+Coach de treino, dieta e evolução com IA, no celular. Monta o treino (com vídeo de cada exercício) e a dieta casados com a rotina da pessoa, calcula o BF, acompanha medidas e fotos, organiza a tirzepatida pela planilha da doutora e, a partir da foto da receita do médico, monta a aba Hormônios (ampolas, doses, gráfico da curva, calendário e guia de aplicação). Tem ranking semanal com pontos e níveis. Pro R$ 59,90 e Elite R$ 119,90 pela Cakto.
 
 Estado: **no ar**. Produto da Rangel Tech, vendido pela Cakto (conta do Lucas). Registro único dos produtos: `vps_rt_infra/registro/produtos.yml` (spec 57).
 

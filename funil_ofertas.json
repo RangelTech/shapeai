@@ -2,13 +2,13 @@
  "emagrecer": {
   "principal": {
    "nome": "Plano Shape 28 dias",
-   "preco": 19.9,
+   "preco": 29.9,
    "oferta_cakto": "323u6ku",
    "descricao": "Cardápio de 7 dias com as suas calorias + treino de 28 dias com fotos, em PDF na hora."
   },
   "receitas": {
    "nome": "Receitas + lista de compras",
-   "preco": 7.9,
+   "preco": 9.9,
    "oferta_cakto": "roba7hq",
    "descricao": "A lista do mercado já nas quantidades do seu cardápio e 10 receitas de marmita."
   },
@@ -23,13 +23,13 @@
  "barriga": {
   "principal": {
    "nome": "Plano Barriga e Cintura 28 dias",
-   "preco": 19.9,
+   "preco": 29.9,
    "oferta_cakto": "323u6ku",
    "descricao": "Cardápio de 7 dias com as suas calorias + treino de 28 dias com fotos, em PDF na hora."
   },
   "receitas": {
    "nome": "Receitas + lista de compras",
-   "preco": 7.9,
+   "preco": 9.9,
    "oferta_cakto": "roba7hq",
    "descricao": "A lista do mercado já nas quantidades do seu cardápio e 10 receitas de marmita."
   },
@@ -44,7 +44,7 @@
  "pelvico": {
   "principal": {
    "nome": "Assoalho pélvico 28 dias",
-   "preco": 14.9,
+   "preco": 27.9,
    "oferta_cakto": "33yvmab",
    "descricao": "Kegel em 4 fases, 10 minutos por dia, com registro para acompanhar."
   },
